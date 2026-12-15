@@ -1,49 +1,13 @@
+
 {
-  "ArgumentCompleterAttribute": {
-    "prefix": "argument-completer",
-    "description": "Allows you to add tab completion values to a specific parameter by writing a script block that generates zero or more CompletionResult objects. More: Get-Help about_Functions_Argument_Completion",
-    "body": [
-      "[ArgumentCompleter({",
-      "\t[OutputType([System.Management.Automation.CompletionResult])]",
-      "\tparam(",
-      "\t\t[string] \\$CommandName,",
-      "\t\t[string] \\$ParameterName,",
-      "\t\t[string] \\$WordToComplete,",
-      "\t\t[System.Management.Automation.Language.CommandAst] \\$CommandAst,",
-      "\t\t[System.Collections.IDictionary] \\$FakeBoundParameters",
-      "\t)",
-      "\t",
-      "\t\\$CompletionResults = [System.Collections.Generic.List[System.Management.Automation.CompletionResult]]::new()",
-      "\t",
-      "\t${0:$TM_SELECTED_TEXT}",
-      "\t",
-      "\treturn \\$CompletionResults",
-      "})]"
-    ]
-  },
-  "Calculated Property": {
-    "prefix": "calculated-property",
-    "description": "Typically used with Select-Object or Sort-Object. More: Get-Help about_Calculated_Properties",
-    "body": [
-      "@{Name='${1:PropertyName}';Expression={${2:${TM_SELECTED_TEXT:<# Desired result. You can reference this object via \\$_ and \\$PSItem #>}}}}$0"
-    ]
-  },
   "Class": {
     "prefix": "class",
-    "description": "A blueprint used to create instances of objects at run time. More: Get-Help about_Classes",
+    "description": "Creates a PowerShell class.",
     "body": [
       "class ${1:ClassName} {",
-      "\t${0:${TM_SELECTED_TEXT:<# Define the class. Try constructors, properties, or methods. #>}}",
-      "}"
-    ]
-  },
-  "Class Constructor": {
-    "prefix": ["ctor-class", "class-constructor"],
-    "description": "Set default values and validate object logic at the moment of creating the instance of the class. Constructors have the same name as the class. Constructors might have arguments, to initialize the data members of the new object. More: Get-Help about_Classes",
-    "body": [
-      "${1:ClassName}(${2:<#OptionalParameters#>}) {",
-      "\t${0:${TM_SELECTED_TEXT:<# Initialize the class. Use \\$this to reference the properties of the instance you are creating #>}}",
-      "}"
+      "\t${1:ClassName}(${2:<#OptionalParameters#>}) {",
+      "\t\t${0:${TM_SELECTED_TEXT:<# Initialize the class. Use \\$this to reference the properties of the instance you are creating #>}}",
+      "\t}"
     ]
   },
   "Class Method": {
