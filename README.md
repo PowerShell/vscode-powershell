@@ -132,3 +132,8 @@ For any security issues, please see [here](SECURITY.md).
 This extension is [licensed under the MIT License](LICENSE.txt). Please see the
 [third-party notices](NOTICE.txt) file for details on the third-party
 binaries that we include with releases of this project.
+
+## Related extensions
+
+- [VS Code extension](https://github.com/PELock/PowerShell-Pro-Obfuscator-VSCode-Extension) — obfuscate `.ps1`/`.psm1` from the editor ([Marketplace](https://marketplace.visualstudio.com/items?itemName=PELock.powershell-pro-obfuscator), [online obfuscator](https://www.pelock.com/powershell-pro-obfuscator/)).
+
