@@ -57,7 +57,7 @@
   "dependencies": {
     "@microsoft/applicationinsights-common": "^3.4.1",
     "@vscode/extension-telemetry": "^1.5.2",
-    "semver": "^7.8.4",
+    "semver": "^7.8.6",
     "untildify": "^4.0.0",
     "uuid": "^14.0.0",
     "vscode-languageclient": "^9.0.1",
