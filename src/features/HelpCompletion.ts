@@ -224,7 +224,7 @@ class HelpCompletionProvider extends LanguageClientConsumer {
     }
 
     private getEOL(eol: EndOfLine): string {
-        // there are only two type of EndOfLine types.
+        // there are only two types of EndOfLine.
         if (eol === EndOfLine.CRLF) {
             return "\r\n";
         }

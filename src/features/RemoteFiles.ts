@@ -16,7 +16,7 @@ import { LanguageClientConsumer } from "../languageClientConsumer";
 
 export interface IDidSaveTextDocumentParams {
     /**
-     * The document that was closed.
+     * The document that was saved.
      */
     textDocument: TextDocumentIdentifier;
 }
