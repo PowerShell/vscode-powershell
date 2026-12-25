@@ -42,7 +42,7 @@ export abstract class LanguageClientConsumer {
     }
 
     // This waits for the language client to start and shows a cancellable
-    // loading message. (It just wrap the static method below.)
+    // loading message. (It just wraps the static method below.)
     private static async createLanguageClientPromise(): Promise<LanguageClient> {
         return window.withProgress<LanguageClient>(
             {

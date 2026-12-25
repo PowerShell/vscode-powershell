@@ -49,7 +49,7 @@ export class ExternalApiFeature implements IPowerShellExtensionClient {
 
     /*
     DESCRIPTION:
-        Registers your extension to allow usage of the external API. The returns
+        Registers your extension to allow usage of the external API. This returns
         a session UUID that will need to be passed in to subsequent API calls.
 
     USAGE:
@@ -82,7 +82,7 @@ export class ExternalApiFeature implements IPowerShellExtensionClient {
             );
         }
 
-        // Our ID is only only allowed to be used in our unit tests.
+        // Our ID is only allowed to be used in our unit tests.
         if (
             id === "ms-vscode.powershell" &&
             !(this.extensionContext.extensionMode === vscode.ExtensionMode.Test)
