@@ -907,7 +907,10 @@ export class SpecifyScriptArgsFeature implements Disposable {
         config?: DebugConfiguration,
     ): Promise<string | undefined> {
         // A launch configuration can also contain an inline command instead of a file.
-        const script = config?.script;
+        const script =
+            config?.script === "${file}" || config?.script === "${relativeFile}"
+                ? window.activeTextEditor?.document.uri.fsPath
+                : config?.script;
         const powerShellDbgScriptArgsKey =
             typeof script === "string" && path.isAbsolute(script)
                 ? `powerShellDebugScriptArgs:${script}`
