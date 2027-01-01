@@ -893,8 +893,8 @@ export class SpecifyScriptArgsFeature implements Disposable {
 
         this.command = commands.registerCommand(
             "PowerShell.SpecifyScriptArgs",
-            () => {
-                return this.specifyScriptArguments();
+            (config?: DebugConfiguration) => {
+                return this.specifyScriptArguments(config);
             },
         );
     }
@@ -903,8 +903,18 @@ export class SpecifyScriptArgsFeature implements Disposable {
         this.command.dispose();
     }
 
-    private async specifyScriptArguments(): Promise<string | undefined> {
-        const powerShellDbgScriptArgsKey = "powerShellDebugScriptArgs";
+    private async specifyScriptArguments(
+        config?: DebugConfiguration,
+    ): Promise<string | undefined> {
+        // A launch configuration can also contain an inline command instead of a file.
+        const script =
+            config?.script === "${file}" || config?.script === "${relativeFile}"
+                ? window.activeTextEditor?.document.uri.fsPath
+                : config?.script;
+        const powerShellDbgScriptArgsKey =
+            typeof script === "string" && path.isAbsolute(script)
+                ? `powerShellDebugScriptArgs:${script}`
+                : "powerShellDebugScriptArgs";
 
         const options: InputBoxOptions = {
             ignoreFocusOut: true,

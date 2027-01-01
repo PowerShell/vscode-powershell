@@ -26,6 +26,7 @@ import {
     DebugConfig,
     DebugConfigurations,
     DebugSessionFeature,
+    SpecifyScriptArgsFeature,
 } from "../../src/features/DebugSession";
 import type { IPowerShellExtensionClient } from "../../src/features/ExternalApi";
 import type { IPlatformDetails } from "../../src/platform";
@@ -52,6 +53,56 @@ beforeEach(() => {
     defaultDebugConfig = structuredClone(
         DebugConfigurations[DebugConfig.LaunchCurrentFile],
     );
+});
+
+describe("SpecifyScriptArgsFeature", () => {
+    afterEach(() => {
+        Sinon.restore();
+    });
+
+    it("remembers arguments separately for scripts with the same name", async () => {
+        const values = new Map<string, string>();
+        const context = stubInterface<ExtensionContext>({
+            workspaceState: stubInterface<ExtensionContext["workspaceState"]>({
+                get: Sinon.stub().callsFake(
+                    (key: string) => values.get(key) ?? "",
+                ),
+                update: Sinon.stub().callsFake((key: string, value: string) => {
+                    values.set(key, value);
+                    return Promise.resolve();
+                }),
+            }),
+        });
+        const register = Sinon.stub(commands, "registerCommand").returns(
+            Disposable.create(() => undefined),
+        );
+        const feature = new SpecifyScriptArgsFeature(context);
+        const prompt = register.firstCall.args[1];
+        const input = Sinon.stub(window, "showInputBox");
+        input.onFirstCall().resolves("-First");
+        input.onSecondCall().resolves("-Second");
+        input.onThirdCall().resolves(undefined);
+        input.onCall(3).resolves("");
+
+        const first = Uri.file("/one/test.ps1");
+        const second = Uri.file("/two/test.ps1");
+        const editor = Sinon.stub(window, "activeTextEditor");
+        const currentFile = { script: "${file}" };
+        editor.value({ document: { uri: first } });
+        await prompt(currentFile);
+        editor.value({ document: { uri: second } });
+        await prompt(currentFile);
+        assert.strictEqual(input.secondCall.args[0]?.value, undefined);
+        await prompt({ script: first.fsPath });
+        assert.strictEqual(input.thirdCall.args[0]?.value, "-First");
+        await prompt({ script: first.fsPath });
+        assert.strictEqual(input.getCall(3).args[0]?.value, "-First");
+        await prompt({ script: first.fsPath });
+        assert.strictEqual(input.getCall(4).args[0]?.value, undefined);
+        await prompt({ script: second.fsPath });
+        assert.strictEqual(input.getCall(5).args[0]?.value, "-Second");
+        feature.dispose();
+    });
 });
 
 describe("DebugSessionFeature", () => {
