@@ -439,6 +439,12 @@ export class DebugSessionFeature
             }
         }
 
+        // The variables are only set for the temporary console's process, so
+        // they don't leak into the Extension Terminal or need to be cleaned up.
+        if (config.env && Object.keys(config.env).length > 0) {
+            config.createTemporaryIntegratedConsole = true;
+        }
+
         if (
             config.untitled_document &&
             config.createTemporaryIntegratedConsole
@@ -505,6 +511,7 @@ export class DebugSessionFeature
         this.tempDebugProcess =
             await this.sessionManager.createDebugSessionProcess(
                 session.configuration.sessionName,
+                session.configuration.env,
             );
         // TODO: Maybe set a timeout on the cancellation token?
         const cancellationTokenSource = new CancellationTokenSource();

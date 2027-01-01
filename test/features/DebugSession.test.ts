@@ -306,6 +306,29 @@ describe("DebugSessionFeature", () => {
             );
         });
 
+        it("Uses a temporary console if env is specified", async () => {
+            defaultDebugConfig.createTemporaryIntegratedConsole = false;
+            defaultDebugConfig.current_document = false;
+            const feature = createDebugSessionFeatureStub({});
+
+            const withoutEnv =
+                await feature.resolveDebugConfigurationWithSubstitutedVariables(
+                    undefined,
+                    { ...defaultDebugConfig, env: {} },
+                );
+            const withEnv =
+                await feature.resolveDebugConfigurationWithSubstitutedVariables(
+                    undefined,
+                    { ...defaultDebugConfig, env: { MY_VARIABLE: "value" } },
+                );
+
+            assert.strictEqual(
+                withoutEnv!.createTemporaryIntegratedConsole,
+                false,
+            );
+            assert.strictEqual(withEnv!.createTemporaryIntegratedConsole, true);
+        });
+
         it("Attach: Exits if session version details cannot be retrieved", async () => {
             const attachConfig: DebugConfiguration = defaultDebugConfig;
             attachConfig.request = "attach";

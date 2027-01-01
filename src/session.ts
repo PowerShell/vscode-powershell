@@ -442,6 +442,7 @@ export class SessionManager implements Middleware {
 
     public async createDebugSessionProcess(
         powershellExeName?: string,
+        env?: Record<string, string | null>,
     ): Promise<PowerShellProcess> {
         // NOTE: We only support one temporary Extension Terminal at a time. To
         // support more, we need to track each separately, and tie the session
@@ -474,6 +475,8 @@ export class SessionManager implements Middleware {
                 this.PowerShellExeDetails,
             ) + "-DebugServiceOnly ",
             this.getNewSessionFilePath(),
+            false,
+            env,
         );
 
         // Similar to the regular Extension Terminal, we need to send a key
