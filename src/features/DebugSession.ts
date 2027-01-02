@@ -405,7 +405,7 @@ export class DebugSessionFeature
             `Connecting to pipe: ${sessionDetails.debugServicePipeName}`,
         );
         this.logger.writeDebug(
-            `Debug configuration: ${JSON.stringify(session.configuration, undefined, 2)}`,
+            `Debug configuration: ${stringifyWithoutEnv(session.configuration)}`,
         );
 
         return new DebugAdapterNamedPipeServer(
@@ -811,6 +811,15 @@ export class DebugSessionFeature
     }
 }
 
+/** Stringifies a debug configuration for the logs, without the values of `env` as they can be secrets. */
+function stringifyWithoutEnv(config: Record<string, unknown>): string {
+    return JSON.stringify(
+        config.env ? { ...config, env: "<redacted>" } : config,
+        undefined,
+        2,
+    );
+}
+
 class PowerShellDebugAdapterTrackerFactory
     implements DebugAdapterTrackerFactory, Disposable
 {
@@ -860,8 +869,7 @@ class PowerShellDebugAdapterTrackerFactory
                         : Object.keys(m.arguments).length > 0)
                 ) {
                     this.log?.trace(
-                        `${m.seq}: ` +
-                            JSON.stringify(m.arguments, undefined, 2),
+                        `${m.seq}: ` + stringifyWithoutEnv(m.arguments),
                     );
                 }
             },

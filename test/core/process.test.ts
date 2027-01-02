@@ -12,7 +12,9 @@ describe("PowerShellProcess", () => {
         Sinon.restore();
     });
 
-    function createProcess(): PowerShellProcess {
+    function createProcess(
+        env?: Record<string, string | null>,
+    ): PowerShellProcess {
         return new PowerShellProcess(
             "pwsh",
             "modules",
@@ -22,6 +24,8 @@ describe("PowerShellProcess", () => {
             vscode.Uri.file("C:/tmp"),
             "",
             vscode.Uri.file("C:/tmp/session.json"),
+            false,
+            env,
         );
     }
 
@@ -36,6 +40,31 @@ describe("PowerShellProcess", () => {
             onTerminalClose: (terminal: vscode.Terminal) => void;
         };
     }
+
+    it("sets env only for the terminal it was given to", async () => {
+        const createTerminal = Sinon.stub(
+            vscode.window,
+            "createTerminal",
+        ).returns(
+            stubInterface<vscode.Terminal>({
+                processId: Promise.resolve(1),
+                show: () => {
+                    return;
+                },
+            }),
+        );
+        const cancellation = new vscode.CancellationTokenSource();
+        cancellation.cancel(); // Don't wait for the session file
+
+        const env = { MY_VARIABLE: "value", REMOVED: null };
+        await createProcess(env).start(cancellation.token);
+        await createProcess().start(cancellation.token);
+
+        const envs = createTerminal.args.map(
+            ([options]) => (options as unknown as vscode.TerminalOptions).env,
+        );
+        assert.deepStrictEqual(envs, [env, {}]);
+    });
 
     it("has no exit status before its terminal closes", () => {
         const process = createProcess();

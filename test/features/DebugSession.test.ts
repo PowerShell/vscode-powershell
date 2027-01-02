@@ -30,6 +30,7 @@ import {
 import type { IPowerShellExtensionClient } from "../../src/features/ExternalApi";
 import type { IPlatformDetails } from "../../src/platform";
 import * as platform from "../../src/platform";
+import type { PowerShellProcess } from "../../src/process";
 import {
     type IEditorServicesSessionDetails,
     type IPowerShellVersionDetails,
@@ -674,6 +675,44 @@ describe("DebugSessionFeature", () => {
                 debugAdapterDescriptor instanceof DebugAdapterNamedPipeServer,
             );
             assert.equal(debugAdapterDescriptor.path, "testPipeName");
+        });
+
+        it("Passes env to the temporary console without logging its values", async () => {
+            const sessionManager = Sinon.createStubInstance(SessionManager);
+            sessionManager.createDebugSessionProcess.resolves(
+                stubInterface<PowerShellProcess>({
+                    start: () =>
+                        Promise.resolve(
+                            stubInterface<IEditorServicesSessionDetails>({
+                                debugServicePipeName: "testPipeName",
+                            }),
+                        ),
+                }),
+            );
+            const debugLog = Sinon.spy(testLogger, "writeDebug");
+            const env = { MY_TOKEN: "secret", REMOVED: null };
+
+            await createDebugSessionFeatureStub({
+                sessionManager,
+            }).createDebugAdapterDescriptor(
+                stubInterface<DebugSession>({
+                    configuration: {
+                        ...defaultDebugConfig,
+                        createTemporaryIntegratedConsole: true,
+                        temporaryConsoleWindowActionOnDebugEnd: "keep",
+                        env,
+                    },
+                }),
+                undefined,
+            );
+
+            assert.deepStrictEqual(
+                sessionManager.createDebugSessionProcess.firstCall.args[1],
+                env,
+            );
+            const logged = debugLog.args.flat().join("\n");
+            assert.ok(logged.includes("<redacted>"));
+            assert.ok(!logged.includes("secret"));
         });
     });
 });
