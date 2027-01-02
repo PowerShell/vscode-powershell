@@ -36,6 +36,7 @@ export class PowerShellProcess {
         private startPsesArgs: string,
         private sessionFilePath: vscode.Uri,
         private devMode = false,
+        private env: Record<string, string | null> = {},
     ) {
         this.onExitedEmitter = new vscode.EventEmitter<void>();
         this.onExited = this.onExitedEmitter.event;
@@ -159,7 +160,7 @@ export class PowerShellProcess {
             shellPath: this.exePath,
             shellArgs: powerShellArgs,
             cwd: await validateCwdSetting(this.logger),
-            env: envMixin,
+            env: { ...this.env, ...envMixin },
             iconPath: new vscode.ThemeIcon("terminal-powershell"),
             isTransient: true,
             hideFromUser: vscode.workspace

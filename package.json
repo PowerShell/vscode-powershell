@@ -665,6 +665,17 @@
                 "description": "If specified, uses the PowerShell session name to launch the debug configuration. Will always launch in a temporary console if specified.",
                 "default": null
               },
+              "env": {
+                "type": "object",
+                "description": "Environment variables to set for the PowerShell process, use null to remove a variable. Will always launch in a temporary console if specified.",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "default": {}
+              },
               "attachDotnetDebugger": {
                 "type": "boolean",
                 "description": "If specified, a C# debug session will be started and attached to the new temporary extension terminal. This does nothing unless 'powershell.debugging.createTemporaryIntegratedConsole' is also specified.",

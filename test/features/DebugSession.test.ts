@@ -30,6 +30,7 @@ import {
 import type { IPowerShellExtensionClient } from "../../src/features/ExternalApi";
 import type { IPlatformDetails } from "../../src/platform";
 import * as platform from "../../src/platform";
+import type { PowerShellProcess } from "../../src/process";
 import {
     type IEditorServicesSessionDetails,
     type IPowerShellVersionDetails,
@@ -304,6 +305,29 @@ describe("DebugSessionFeature", () => {
                 logger.writeAndShowError.firstCall.args[0],
                 /debugging untitled/,
             );
+        });
+
+        it("Uses a temporary console if env is specified", async () => {
+            defaultDebugConfig.createTemporaryIntegratedConsole = false;
+            defaultDebugConfig.current_document = false;
+            const feature = createDebugSessionFeatureStub({});
+
+            const withoutEnv =
+                await feature.resolveDebugConfigurationWithSubstitutedVariables(
+                    undefined,
+                    { ...defaultDebugConfig, env: {} },
+                );
+            const withEnv =
+                await feature.resolveDebugConfigurationWithSubstitutedVariables(
+                    undefined,
+                    { ...defaultDebugConfig, env: { MY_VARIABLE: "value" } },
+                );
+
+            assert.strictEqual(
+                withoutEnv!.createTemporaryIntegratedConsole,
+                false,
+            );
+            assert.strictEqual(withEnv!.createTemporaryIntegratedConsole, true);
         });
 
         it("Attach: Exits if session version details cannot be retrieved", async () => {
@@ -651,6 +675,44 @@ describe("DebugSessionFeature", () => {
                 debugAdapterDescriptor instanceof DebugAdapterNamedPipeServer,
             );
             assert.equal(debugAdapterDescriptor.path, "testPipeName");
+        });
+
+        it("Passes env to the temporary console without logging its values", async () => {
+            const sessionManager = Sinon.createStubInstance(SessionManager);
+            sessionManager.createDebugSessionProcess.resolves(
+                stubInterface<PowerShellProcess>({
+                    start: () =>
+                        Promise.resolve(
+                            stubInterface<IEditorServicesSessionDetails>({
+                                debugServicePipeName: "testPipeName",
+                            }),
+                        ),
+                }),
+            );
+            const debugLog = Sinon.spy(testLogger, "writeDebug");
+            const env = { MY_TOKEN: "secret", REMOVED: null };
+
+            await createDebugSessionFeatureStub({
+                sessionManager,
+            }).createDebugAdapterDescriptor(
+                stubInterface<DebugSession>({
+                    configuration: {
+                        ...defaultDebugConfig,
+                        createTemporaryIntegratedConsole: true,
+                        temporaryConsoleWindowActionOnDebugEnd: "keep",
+                        env,
+                    },
+                }),
+                undefined,
+            );
+
+            assert.deepStrictEqual(
+                sessionManager.createDebugSessionProcess.firstCall.args[1],
+                env,
+            );
+            const logged = debugLog.args.flat().join("\n");
+            assert.ok(logged.includes("<redacted>"));
+            assert.ok(!logged.includes("secret"));
         });
     });
 });

@@ -405,7 +405,7 @@ export class DebugSessionFeature
             `Connecting to pipe: ${sessionDetails.debugServicePipeName}`,
         );
         this.logger.writeDebug(
-            `Debug configuration: ${JSON.stringify(session.configuration, undefined, 2)}`,
+            `Debug configuration: ${stringifyWithoutEnv(session.configuration)}`,
         );
 
         return new DebugAdapterNamedPipeServer(
@@ -437,6 +437,12 @@ export class DebugSessionFeature
                     return PREVENT_DEBUG_START_AND_OPEN_DEBUGCONFIG;
                 }
             }
+        }
+
+        // The variables are only set for the temporary console's process, so
+        // they don't leak into the Extension Terminal or need to be cleaned up.
+        if (config.env && Object.keys(config.env).length > 0) {
+            config.createTemporaryIntegratedConsole = true;
         }
 
         if (
@@ -505,6 +511,7 @@ export class DebugSessionFeature
         this.tempDebugProcess =
             await this.sessionManager.createDebugSessionProcess(
                 session.configuration.sessionName,
+                session.configuration.env,
             );
         // TODO: Maybe set a timeout on the cancellation token?
         const cancellationTokenSource = new CancellationTokenSource();
@@ -804,6 +811,15 @@ export class DebugSessionFeature
     }
 }
 
+/** Stringifies a debug configuration for the logs, without the values of `env` as they can be secrets. */
+function stringifyWithoutEnv(config: Record<string, unknown>): string {
+    return JSON.stringify(
+        config.env ? { ...config, env: "<redacted>" } : config,
+        undefined,
+        2,
+    );
+}
+
 class PowerShellDebugAdapterTrackerFactory
     implements DebugAdapterTrackerFactory, Disposable
 {
@@ -853,8 +869,7 @@ class PowerShellDebugAdapterTrackerFactory
                         : Object.keys(m.arguments).length > 0)
                 ) {
                     this.log?.trace(
-                        `${m.seq}: ` +
-                            JSON.stringify(m.arguments, undefined, 2),
+                        `${m.seq}: ` + stringifyWithoutEnv(m.arguments),
                     );
                 }
             },
